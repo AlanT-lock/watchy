@@ -29,6 +29,6 @@ export function useProfile(userId: string) {
   return {
     profile: profileQuery.data,
     publicMedia: mediaQuery.data ?? [],
-    isLoading: profileQuery.isLoading,
+    isLoading: profileQuery.isLoading || mediaQuery.isLoading,
   }
 }

@@ -1,13 +1,15 @@
-import { View, Text, TouchableOpacity, FlatList, StyleSheet } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, StyleSheet, ActivityIndicator } from 'react-native'
 import { useAuthStore } from '../../store/authStore'
 import { useProfile } from '../../hooks/useProfile'
-import { useAuth } from '../../hooks/useAuth'
+import { supabase } from '../../lib/supabase'
 import { MediaCard } from '../../components/media/MediaCard'
 
 export default function ProfileScreen() {
   const { user } = useAuthStore()
-  const { profile, publicMedia, isLoading } = useProfile(user!.id)
-  const { signOut } = useAuth()
+  const { profile, publicMedia, isLoading } = useProfile(user?.id ?? '')
+  const handleSignOut = () => supabase.auth.signOut()
+
+  if (!user || isLoading) return <ActivityIndicator style={{ flex: 1 }} color="#3b82f6" />
 
   const stats = {
     total: publicMedia.length,
@@ -34,7 +36,7 @@ export default function ProfileScreen() {
         </View>
       }
       ListFooterComponent={
-        <TouchableOpacity style={styles.signOutBtn} onPress={signOut}>
+        <TouchableOpacity style={styles.signOutBtn} onPress={handleSignOut}>
           <Text style={styles.signOutText}>Se déconnecter</Text>
         </TouchableOpacity>
       }

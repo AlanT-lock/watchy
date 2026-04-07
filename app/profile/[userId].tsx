@@ -4,10 +4,11 @@ import { useProfile } from '../../hooks/useProfile'
 import { MediaCard } from '../../components/media/MediaCard'
 
 export default function PublicProfileScreen() {
-  const { userId } = useLocalSearchParams<{ userId: string }>()
+  const params = useLocalSearchParams<{ userId: string }>()
+  const userId = (Array.isArray(params.userId) ? params.userId[0] : params.userId) ?? ''
   const { profile, publicMedia, isLoading } = useProfile(userId)
 
-  if (isLoading) return <ActivityIndicator style={{ flex: 1 }} color="#3b82f6" />
+  if (!userId || isLoading) return <ActivityIndicator style={{ flex: 1 }} color="#3b82f6" />
 
   return (
     <FlatList
