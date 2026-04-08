@@ -35,9 +35,10 @@ export function useGroupFeed(groupId: string) {
 
   const recommendMutation = useMutation({
     mutationFn: async (payload: { tmdb_id: number; media_type: MediaType; message?: string }) => {
+      if (!user) throw new Error('Not authenticated')
       const { error } = await supabase.from('recommendations').insert({
         group_id: groupId,
-        user_id: user!.id,
+        user_id: user.id,
         ...payload,
       })
       if (error) throw error

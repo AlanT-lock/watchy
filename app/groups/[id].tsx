@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Text, FlatList, TouchableOpacity, TextInput, Modal, StyleSheet, Share, Alert } from 'react-native'
+import { View, Text, FlatList, TouchableOpacity, TextInput, Modal, StyleSheet, Share, Alert, ActivityIndicator } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { useGroupFeed } from '../../hooks/useGroupFeed'
 import { useGroups } from '../../hooks/useGroups'
@@ -15,6 +15,9 @@ export default function GroupDetailScreen() {
   const [tmdbInput, setTmdbInput] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [mediaType, setMediaType] = useState<'movie' | 'tv'>('movie')
+
+  if (!id) return <ActivityIndicator style={{ flex: 1 }} color="#3b82f6" />
 
   const handleShare = () => {
     if (!group) return
@@ -27,9 +30,10 @@ export default function GroupDetailScreen() {
     if (!tmdbInput) return
     setLoading(true)
     try {
-      await recommend({ tmdb_id: Number(tmdbInput), media_type: 'movie', message: message || undefined })
+      await recommend({ tmdb_id: Number(tmdbInput), media_type: mediaType, message: message || undefined })
       setTmdbInput('')
       setMessage('')
+      setMediaType('movie')
       setShowReco(false)
     } catch (e: any) {
       Alert.alert('Erreur', e.message)
@@ -67,6 +71,20 @@ export default function GroupDetailScreen() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Recommander</Text>
             <TextInput style={styles.input} placeholder="TMDB ID (depuis la fiche détail)" placeholderTextColor="#475569" value={tmdbInput} onChangeText={setTmdbInput} keyboardType="numeric" />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TouchableOpacity
+                style={[styles.input, { flex: 1, alignItems: 'center', padding: 12 }, mediaType === 'movie' && { borderWidth: 1, borderColor: '#3b82f6' }]}
+                onPress={() => setMediaType('movie')}
+              >
+                <Text style={{ color: mediaType === 'movie' ? '#3b82f6' : '#64748b' }}>🎬 Film</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.input, { flex: 1, alignItems: 'center', padding: 12 }, mediaType === 'tv' && { borderWidth: 1, borderColor: '#3b82f6' }]}
+                onPress={() => setMediaType('tv')}
+              >
+                <Text style={{ color: mediaType === 'tv' ? '#3b82f6' : '#64748b' }}>📺 Série</Text>
+              </TouchableOpacity>
+            </View>
             <TextInput style={styles.input} placeholder="Message (optionnel)" placeholderTextColor="#475569" value={message} onChangeText={setMessage} />
             <TouchableOpacity style={styles.btn} onPress={handleRecommend} disabled={loading}>
               <Text style={styles.btnText}>{loading ? 'Envoi...' : 'Recommander'}</Text>

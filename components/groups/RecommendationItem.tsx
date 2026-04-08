@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { Recommendation } from '../../types'
 
 interface Props {
-  item: Recommendation & { profile: { username: string; avatar_url: string | null } }
+  item: Recommendation & { profile?: { username: string; avatar_url: string | null } | null }
 }
 
 export function RecommendationItem({ item }: Props) {
@@ -11,10 +11,10 @@ export function RecommendationItem({ item }: Props) {
     <TouchableOpacity style={styles.card} onPress={() => router.push(`/media/${item.tmdb_id}?type=${item.media_type}`)}>
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{item.profile.username.charAt(0).toUpperCase()}</Text>
+          <Text style={styles.avatarText}>{(item.profile?.username ?? '?').charAt(0).toUpperCase()}</Text>
         </View>
         <View>
-          <Text style={styles.username}>@{item.profile.username}</Text>
+          <Text style={styles.username}>@{item.profile?.username ?? 'Utilisateur'}</Text>
           <Text style={styles.date}>{new Date(item.created_at).toLocaleDateString('fr-FR')}</Text>
         </View>
       </View>
