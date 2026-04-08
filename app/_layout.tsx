@@ -36,7 +36,7 @@ function RootLayoutNav() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      <Stack.Screen name="media/[id]" options={{ ...darkHeader, headerShown: true, title: '' }} />
+      <Stack.Screen name="media/[id]" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       <Stack.Screen name="series/[id]/progress" options={{ ...darkHeader, headerShown: true, title: 'Épisodes' }} />
       <Stack.Screen name="review/[id]" options={{ ...darkHeader, headerShown: true, title: 'Ma critique' }} />
       <Stack.Screen name="profile/[userId]" options={{ ...darkHeader, headerShown: true, title: '' }} />
