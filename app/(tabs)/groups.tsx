@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Text, FlatList, TouchableOpacity, TextInput, Modal, StyleSheet, Alert } from 'react-native'
+import { View, Text, FlatList, TouchableOpacity, TextInput, Modal, StyleSheet, Alert, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard } from 'react-native'
 import { useGroups } from '../../hooks/useGroups'
 import { GroupCard } from '../../components/groups/GroupCard'
 
@@ -59,35 +59,67 @@ export default function GroupsScreen() {
       />
 
       {/* Create modal */}
-      <Modal visible={showCreate} transparent animationType="slide" onRequestClose={() => setShowCreate(false)}>
-        <View style={styles.modal}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Créer un groupe</Text>
-            <TextInput style={styles.input} placeholder="Nom du groupe" placeholderTextColor="#475569" value={groupName} onChangeText={setGroupName} />
-            <TouchableOpacity style={styles.btn} onPress={handleCreate} disabled={loading}>
-              <Text style={styles.btnText}>{loading ? 'Création...' : 'Créer'}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setShowCreate(false)}>
-              <Text style={styles.cancel}>Annuler</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+      <Modal visible={showCreate} transparent animationType="slide" onRequestClose={() => { Keyboard.dismiss(); setShowCreate(false) }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); setShowCreate(false) }}>
+            <View style={styles.modal}>
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                <View style={styles.modalContent}>
+                  <Text style={styles.modalTitle}>Créer un groupe</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Nom du groupe"
+                    placeholderTextColor="#475569"
+                    value={groupName}
+                    onChangeText={setGroupName}
+                    autoFocus
+                    returnKeyType="done"
+                    onSubmitEditing={handleCreate}
+                  />
+                  <TouchableOpacity style={styles.btn} onPress={handleCreate} disabled={loading}>
+                    <Text style={styles.btnText}>{loading ? 'Création...' : 'Créer'}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { Keyboard.dismiss(); setShowCreate(false) }}>
+                    <Text style={styles.cancel}>Annuler</Text>
+                  </TouchableOpacity>
+                </View>
+              </TouchableWithoutFeedback>
+            </View>
+          </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Join modal */}
-      <Modal visible={showJoin} transparent animationType="slide" onRequestClose={() => setShowJoin(false)}>
-        <View style={styles.modal}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Rejoindre un groupe</Text>
-            <TextInput style={styles.input} placeholder="Code d'invitation (6 chars)" placeholderTextColor="#475569" value={inviteCode} onChangeText={setInviteCode} autoCapitalize="characters" maxLength={6} />
-            <TouchableOpacity style={styles.btn} onPress={handleJoin} disabled={loading}>
-              <Text style={styles.btnText}>{loading ? 'Rejoindre...' : 'Rejoindre'}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setShowJoin(false)}>
-              <Text style={styles.cancel}>Annuler</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+      <Modal visible={showJoin} transparent animationType="slide" onRequestClose={() => { Keyboard.dismiss(); setShowJoin(false) }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); setShowJoin(false) }}>
+            <View style={styles.modal}>
+              <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                <View style={styles.modalContent}>
+                  <Text style={styles.modalTitle}>Rejoindre un groupe</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Code d'invitation (6 chars)"
+                    placeholderTextColor="#475569"
+                    value={inviteCode}
+                    onChangeText={setInviteCode}
+                    autoCapitalize="characters"
+                    maxLength={6}
+                    autoFocus
+                    returnKeyType="done"
+                    onSubmitEditing={handleJoin}
+                  />
+                  <TouchableOpacity style={styles.btn} onPress={handleJoin} disabled={loading}>
+                    <Text style={styles.btnText}>{loading ? 'Rejoindre...' : 'Rejoindre'}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { Keyboard.dismiss(); setShowJoin(false) }}>
+                    <Text style={styles.cancel}>Annuler</Text>
+                  </TouchableOpacity>
+                </View>
+              </TouchableWithoutFeedback>
+            </View>
+          </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   )
