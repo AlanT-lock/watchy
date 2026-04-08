@@ -28,6 +28,7 @@ export function useLibrary() {
       status: MediaStatus
       title?: string
       poster_path?: string | null
+      genres?: { id: number; name: string }[]
     }) => {
       const { error } = await supabase.from('user_media').upsert({
         user_id: user!.id,

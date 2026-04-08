@@ -24,6 +24,7 @@ export interface UserMedia {
   updated_at: string
   title: string | null
   poster_path: string | null
+  genres: { id: number; name: string }[] | null
 }
 
 export interface TvProgress {

@@ -60,6 +60,7 @@ export default function MediaDetailScreen() {
         status,
         title,
         poster_path: media.poster_path,
+        genres: genres.length > 0 ? genres : undefined,
       })
     } catch (e: any) {
       Alert.alert('Erreur', e.message)
