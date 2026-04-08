@@ -22,7 +22,13 @@ export function useLibrary() {
   })
 
   const addMutation = useMutation({
-    mutationFn: async (payload: { tmdb_id: number; media_type: MediaType; status: MediaStatus }) => {
+    mutationFn: async (payload: {
+      tmdb_id: number
+      media_type: MediaType
+      status: MediaStatus
+      title?: string
+      poster_path?: string | null
+    }) => {
       const { error } = await supabase.from('user_media').upsert({
         user_id: user!.id,
         ...payload,

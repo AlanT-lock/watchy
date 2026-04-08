@@ -22,7 +22,7 @@ export default function ProfileScreen() {
       style={styles.container}
       data={publicMedia.filter((m) => m.review)}
       keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <MediaCard item={item} />}
+      renderItem={({ item }) => <MediaCard item={item} title={item.title ?? undefined} posterPath={item.poster_path} />}
       ListHeaderComponent={
         <View>
           <Text style={styles.username}>@{profile?.username}</Text>

@@ -50,10 +50,17 @@ export default function MediaDetailScreen() {
   const title = type === 'movie' ? (media as any).title : (media as any).name
   const date = (type === 'movie' ? (media as any).release_date : (media as any).first_air_date)?.slice(0, 4)
   const backdrop = tmdb.getBackdropUrl(media.backdrop_path)
+  const genres: { id: number; name: string }[] = (media as any).genres ?? []
 
   const handleAdd = async (status: MediaStatus) => {
     try {
-      await addToLibrary({ tmdb_id: Number(id), media_type: type, status })
+      await addToLibrary({
+        tmdb_id: Number(id),
+        media_type: type,
+        status,
+        title,
+        poster_path: media.poster_path,
+      })
     } catch (e: any) {
       Alert.alert('Erreur', e.message)
     }
@@ -104,6 +111,15 @@ export default function MediaDetailScreen() {
           <Text style={styles.meta}>
             {type === 'movie' ? 'Film' : 'Série'} · {date} · ⭐ {media.vote_average?.toFixed(1)}
           </Text>
+          {genres.length > 0 && (
+            <View style={styles.genres}>
+              {genres.map((g) => (
+                <View key={g.id} style={styles.genreChip}>
+                  <Text style={styles.genreText}>{g.name}</Text>
+                </View>
+              ))}
+            </View>
+          )}
           {media.overview ? (
             <Text style={styles.overview}>{media.overview}</Text>
           ) : null}
@@ -207,6 +223,9 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingBottom: 40, marginTop: -24 },
   title: { color: '#fff', fontSize: 24, fontWeight: 'bold', marginBottom: 6 },
   meta: { color: '#64748b', fontSize: 14, marginBottom: 12 },
+  genres: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
+  genreChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155' },
+  genreText: { color: '#94a3b8', fontSize: 12 },
   overview: { color: '#94a3b8', fontSize: 15, lineHeight: 22, marginBottom: 20 },
   actions: { gap: 10 },
   actionsLabel: { color: '#64748b', fontSize: 13, marginBottom: 4 },

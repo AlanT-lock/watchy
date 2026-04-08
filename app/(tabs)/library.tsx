@@ -54,7 +54,7 @@ export default function LibraryScreen() {
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <MediaCard item={item} />}
+        renderItem={({ item }) => <MediaCard item={item} title={item.title ?? undefined} posterPath={item.poster_path} />}
         ListEmptyComponent={
           <Text style={styles.empty}>
             {isLoading ? 'Chargement...' : 'Aucun contenu ici'}

@@ -15,7 +15,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "bundleIdentifier": "com.alant555.movietracker",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -34,11 +38,22 @@
       "expo-router",
       "expo-secure-store",
       "expo-web-browser",
-      ["expo-notifications", { "color": "#3b82f6" }],
+      [
+        "expo-notifications",
+        {
+          "color": "#3b82f6"
+        }
+      ],
       "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "d529934c-d32d-4dba-a5d8-985e4c494dd6"
+      }
     }
   }
 }

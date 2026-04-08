@@ -22,6 +22,8 @@ export interface UserMedia {
   review: string | null
   is_public: boolean
   updated_at: string
+  title: string | null
+  poster_path: string | null
 }
 
 export interface TvProgress {
@@ -68,7 +70,8 @@ export interface TmdbMovie {
   backdrop_path: string | null
   release_date: string
   vote_average: number
-  genre_ids: number[]
+  genre_ids?: number[]
+  genres?: { id: number; name: string }[]
 }
 
 export interface TmdbTvShow {
@@ -82,6 +85,7 @@ export interface TmdbTvShow {
   number_of_seasons: number
   number_of_episodes: number
   status: string
+  genres?: { id: number; name: string }[]
   last_episode_to_air: {
     season_number: number
     episode_number: number

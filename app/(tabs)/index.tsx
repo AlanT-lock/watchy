@@ -19,7 +19,7 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Continuer à regarder</Text>
           {watching.slice(0, 3).map((item) => (
-            <MediaCard key={item.id} item={item} />
+            <MediaCard key={item.id} item={item} title={item.title ?? undefined} posterPath={item.poster_path} />
           ))}
         </View>
       )}
@@ -28,7 +28,7 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>À voir ensuite</Text>
           {toWatch.map((item) => (
-            <MediaCard key={item.id} item={item} />
+            <MediaCard key={item.id} item={item} title={item.title ?? undefined} posterPath={item.poster_path} />
           ))}
         </View>
       )}
