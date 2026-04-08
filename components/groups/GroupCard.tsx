@@ -6,7 +6,7 @@ export function GroupCard({ group }: { group: Group }) {
   return (
     <TouchableOpacity style={styles.card} onPress={() => router.push(`/groups/${group.id}`)}>
       <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{group.name.charAt(0).toUpperCase()}</Text>
+        <Text style={styles.avatarText}>{(group.name ?? '?').charAt(0).toUpperCase()}</Text>
       </View>
       <View>
         <Text style={styles.name}>{group.name}</Text>

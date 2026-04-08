@@ -42,10 +42,10 @@ export default function GroupsScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.btn} onPress={() => setShowCreate(true)}>
+        <TouchableOpacity style={styles.btn} onPress={() => setShowCreate(true)} disabled={loading}>
           <Text style={styles.btnText}>+ Créer un groupe</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.btn, styles.btnSecondary]} onPress={() => setShowJoin(true)}>
+        <TouchableOpacity style={[styles.btn, styles.btnSecondary]} onPress={() => setShowJoin(true)} disabled={loading}>
           <Text style={styles.btnText}>Rejoindre</Text>
         </TouchableOpacity>
       </View>
