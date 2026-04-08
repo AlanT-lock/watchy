@@ -52,7 +52,7 @@ export function useAuth() {
   }
 
   const signInWithGoogle = async () => {
-    const redirectUrl = makeRedirectUri({ scheme: 'movie-tracker' })
+    const redirectUrl = makeRedirectUri({ scheme: 'movietracker' })
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: redirectUrl, skipBrowserRedirect: true },
@@ -60,12 +60,8 @@ export function useAuth() {
     if (error) throw error
     const result = await WebBrowser.openAuthSessionAsync(data.url!, redirectUrl)
     if (result.type === 'success') {
-      const url = new URL(result.url)
-      const accessToken = url.searchParams.get('access_token')
-      const refreshToken = url.searchParams.get('refresh_token')
-      if (accessToken) {
-        await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken! })
-      }
+      // Avec PKCE, Supabase renvoie un code à échanger — pas un token direct
+      await supabase.auth.exchangeCodeForSession(result.url)
     }
   }
 
