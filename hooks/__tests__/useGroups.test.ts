@@ -7,11 +7,13 @@ const mockGroups = [
   { id: 'g1', name: 'Cinéphiles', owner_id: 'u1', invite_code: 'ABC123', invite_link: 'uuid-link', avatar_url: null, created_at: '' },
 ]
 
+const mockRaw = [{ group: mockGroups[0] }]
+
 jest.mock('../../lib/supabase', () => ({
   supabase: {
     from: jest.fn(() => ({
       select: jest.fn(() => ({
-        eq: jest.fn().mockResolvedValue({ data: mockGroups, error: null }),
+        eq: jest.fn().mockResolvedValue({ data: mockRaw, error: null }),
       })),
       insert: jest.fn().mockResolvedValue({ data: mockGroups[0], error: null }),
     })),

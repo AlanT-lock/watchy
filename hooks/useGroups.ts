@@ -4,7 +4,10 @@ import { useAuthStore } from '../store/authStore'
 import { Group } from '../types'
 
 function generateInviteCode(): string {
-  return Math.random().toString(36).substring(2, 8).toUpperCase()
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)))
+    .map(b => chars[b % chars.length])
+    .join('')
 }
 
 function generateInviteLink(): string {
