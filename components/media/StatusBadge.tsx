@@ -16,6 +16,7 @@ const colors: Record<MediaStatus, string> = {
 }
 
 export function StatusBadge({ status }: { status: MediaStatus }) {
+  if (!labels[status]) return null
   return (
     <View style={[styles.badge, { backgroundColor: colors[status] + '33' }]}>
       <Text style={[styles.text, { color: colors[status] }]}>{labels[status]}</Text>

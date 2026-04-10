@@ -61,7 +61,7 @@ export function useSwipeFeed() {
         const [{ data: existing }, { data: ratedFilms }] = await Promise.all([
           supabase
             .from('user_media')
-            .select('tmdb_id, status, rejected_until')
+            .select('tmdb_id, media_type, status, rejected_until')
             .eq('user_id', user!.id),
           supabase
             .from('user_media')
@@ -77,9 +77,9 @@ export function useSwipeFeed() {
         const existingIds = new Set(
           (existing ?? [])
             .filter((e: any) =>
-              e.status !== 'rejected' || e.rejected_until === null || e.rejected_until > now
+              e.status !== 'rejected' || e.rejected_until === null || new Date(e.rejected_until) > new Date(now)
             )
-            .map((e: any) => e.tmdb_id)
+            .map((e: any) => `${e.media_type}-${e.tmdb_id}`)
         )
 
         // 3. TMDB fetches in parallel
@@ -139,7 +139,7 @@ export function useSwipeFeed() {
         const feed: SwipeItem[] = []
         for (const item of allItems) {
           const key = `${item.mediaType}-${item.tmdbId}`
-          if (!seen.has(key) && !existingIds.has(item.tmdbId) && item.title) {
+          if (!seen.has(key) && !existingIds.has(key) && item.title) {
             seen.add(key)
             feed.push(item)
           }
