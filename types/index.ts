@@ -1,7 +1,13 @@
 export type MediaType = 'movie' | 'tv'
-export type MediaStatus = 'to_watch' | 'watching' | 'done'
+export type MediaStatus = 'to_watch' | 'watching' | 'done' | 'rejected'
 export type GroupRole = 'admin' | 'member'
 export type NotificationType = 'new_episode' | 'new_season'
+
+export interface StreamingProvider {
+  provider_id: number
+  provider_name: string
+  logo_path: string
+}
 
 export interface Profile {
   id: string
@@ -9,6 +15,17 @@ export interface Profile {
   avatar_url: string | null
   bio: string | null
   push_token: string | null
+  created_at: string
+  onboarded: boolean
+  is_verified: boolean
+  favorite_genres: { id: number; name: string }[] | null
+  media_preference: 'movie' | 'tv' | 'both' | null
+  streaming_platforms: StreamingProvider[] | null
+}
+
+export interface Follow {
+  follower_id: string
+  following_id: string
   created_at: string
 }
 
@@ -25,6 +42,10 @@ export interface UserMedia {
   title: string | null
   poster_path: string | null
   genres: { id: number; name: string }[] | null
+  director: string | null
+  cast: string[] | null
+  year: string | null
+  rejected_until: string | null
 }
 
 export interface TvProgress {
