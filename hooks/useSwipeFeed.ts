@@ -44,7 +44,11 @@ export function useSwipeFeed() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    if (!user || !profile) return
+    if (!user || !profile) {
+      setIsLoading(false)
+      return
+    }
+    let cancelled = false
 
     async function load() {
       setIsLoading(true)
@@ -53,22 +57,30 @@ export function useSwipeFeed() {
           (profile?.favorite_genres as { id: number; name: string }[] | null) ?? []
         ).map((g) => g.id)
 
-        // 1. All tmdb_ids already in the user's library (any status)
-        const { data: existing } = await supabase
-          .from('user_media')
-          .select('tmdb_id')
-          .eq('user_id', user!.id)
-        const existingIds = new Set((existing ?? []).map((e: any) => e.tmdb_id))
+        // 1 & 2. Both library queries in parallel
+        const [{ data: existing }, { data: ratedFilms }] = await Promise.all([
+          supabase
+            .from('user_media')
+            .select('tmdb_id, status, rejected_until')
+            .eq('user_id', user!.id),
+          supabase
+            .from('user_media')
+            .select('tmdb_id, media_type')
+            .eq('user_id', user!.id)
+            .eq('status', 'done')
+            .not('rating', 'is', null)
+            .order('rating', { ascending: false })
+            .limit(3),
+        ])
 
-        // 2. User's top 3 rated films for "similar" recommendations
-        const { data: ratedFilms } = await supabase
-          .from('user_media')
-          .select('tmdb_id, media_type')
-          .eq('user_id', user!.id)
-          .eq('status', 'done')
-          .not('rating', 'is', null)
-          .order('rating', { ascending: false })
-          .limit(3)
+        const now = new Date().toISOString()
+        const existingIds = new Set(
+          (existing ?? [])
+            .filter((e: any) =>
+              e.status !== 'rejected' || e.rejected_until === null || e.rejected_until > now
+            )
+            .map((e: any) => e.tmdb_id)
+        )
 
         // 3. TMDB fetches in parallel
         const [movies1, movies2, tv1, tv2, trending] = await Promise.all([
@@ -93,7 +105,10 @@ export function useSwipeFeed() {
           const raw = await SecureStore.getItemAsync(`ai_reco_v1_${user!.id}`)
           if (raw) {
             const parsed = JSON.parse(raw) as { date: string; results: AIFilm[] }
-            aiItems = parsed.results ?? []
+            const today = new Date().toISOString().slice(0, 10)
+            if (parsed.date === today) {
+              aiItems = parsed.results ?? []
+            }
           }
         } catch { /* ignore */ }
 
@@ -130,15 +145,16 @@ export function useSwipeFeed() {
           }
         }
 
-        setItems(shuffle(feed))
+        if (!cancelled) setItems(shuffle(feed))
       } catch (e) {
-        console.error('[useSwipeFeed]', e)
+        if (!cancelled) console.error('[useSwipeFeed]', e)
       } finally {
-        setIsLoading(false)
+        if (!cancelled) setIsLoading(false)
       }
     }
 
     load()
+    return () => { cancelled = true }
   }, [user?.id, profile?.id])
 
   return { items, isLoading }
