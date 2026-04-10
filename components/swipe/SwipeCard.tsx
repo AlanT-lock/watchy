@@ -1,6 +1,7 @@
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, Text, Image, StyleSheet } from 'react-native'
 import { tmdb } from '../../lib/tmdb'
 import { SwipeItem } from '../../hooks/useSwipeFeed'
+import { StarRating } from '../ui/StarRating'
 
 interface Props {
   item:         SwipeItem
@@ -57,11 +58,7 @@ export function SwipeCard({ item, overlayState, onStar }: Props) {
       {/* Stars "Déjà vu ?" */}
       <View style={styles.starsRow}>
         <Text style={styles.starsLabel}>Déjà vu ?</Text>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <TouchableOpacity key={n} onPress={() => onStar(n)} hitSlop={10} activeOpacity={0.7}>
-            <Text style={styles.star}>★</Text>
-          </TouchableOpacity>
-        ))}
+        <StarRating rating={0} onRate={onStar} size={28} />
       </View>
     </View>
   )
@@ -83,6 +80,7 @@ const styles = StyleSheet.create({
   poster: {
     width: '100%',
     flex: 1,
+    minHeight: 200,
   },
   posterPlaceholder: {
     backgroundColor: '#1e293b',
@@ -152,5 +150,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   starsLabel: { color: '#64748b', fontSize: 13, fontWeight: '600', marginRight: 4 },
-  star:       { color: '#f59e0b', fontSize: 28 },
 })
