@@ -12,7 +12,12 @@
       "distribution": "internal"
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://jhpkoecycfgjdztrtest.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpocGtvZWN5Y2ZnamR6dHJ0ZXN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2MDAxMjMsImV4cCI6MjA5MTE3NjEyM30.wkH4ZuXCklkDdOD4HqEcK49UUgP1au2K1xKvFhbCd0g",
+        "EXPO_PUBLIC_TMDB_API_KEY": "6681069bad40823d9094b5d6c9d4a6bf"
+      }
     }
   },
   "submit": {

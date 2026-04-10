@@ -5,19 +5,14 @@ import { Group } from '../types'
 
 function generateInviteCode(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-  return Array.from(crypto.getRandomValues(new Uint8Array(6)))
-    .map(b => chars[b % chars.length])
-    .join('')
+  return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 
 function generateInviteLink(): string {
-  // crypto.randomUUID() n'est pas dispo sur tous les runtimes React Native
-  // On génère un UUID v4 manuellement avec getRandomValues (disponible partout)
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  bytes[6] = (bytes[6] & 0x0f) | 0x40 // version 4
-  bytes[8] = (bytes[8] & 0x3f) | 0x80 // variant RFC 4122
-  const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('')
-  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(Math.random() * 16)
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
 }
 
 export function useGroups() {
@@ -39,22 +34,18 @@ export function useGroups() {
 
   const createGroupMutation = useMutation({
     mutationFn: async (name: string) => {
-      const { data: group, error: groupError } = await supabase
-        .from('groups')
-        .insert({
-          name,
-          owner_id: user!.id,
-          invite_code: generateInviteCode(),
-          invite_link: generateInviteLink(),
-        })
-        .select()
-        .single()
-      if (groupError) throw groupError
+      const { data: groupId, error } = await supabase.rpc('create_group', {
+        group_name: name,
+        code: generateInviteCode(),
+      })
+      if (error) throw error
 
-      const { error: memberError } = await supabase
-        .from('group_members')
-        .insert({ group_id: group.id, user_id: user!.id, role: 'admin' })
-      if (memberError) throw memberError
+      const { data: group, error: fetchError } = await supabase
+        .from('groups')
+        .select('*')
+        .eq('id', groupId)
+        .single()
+      if (fetchError) throw fetchError
 
       return group as Group
     },
@@ -63,19 +54,11 @@ export function useGroups() {
 
   const joinByCodeMutation = useMutation({
     mutationFn: async (code: string) => {
-      const { data: group, error } = await supabase
-        .from('groups')
-        .select('*')
-        .eq('invite_code', code.toUpperCase())
-        .single()
-      if (error) throw new Error('Code invalide')
-
-      const { error: joinError } = await supabase
-        .from('group_members')
-        .insert({ group_id: group.id, user_id: user!.id, role: 'member' })
-      if (joinError) throw new Error('Tu es peut-être déjà membre de ce groupe')
-
-      return group as Group
+      // Uses a security definer RPC to bypass the RLS policy that blocks
+      // reading groups you're not yet a member of.
+      const { data: groupId, error } = await supabase.rpc('join_group_by_code', { code })
+      if (error) throw new Error(error.message === 'Code invalide' ? 'Code invalide' : 'Tu es peut-être déjà membre de ce groupe')
+      return groupId as string
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['groups', user?.id] }),
   })

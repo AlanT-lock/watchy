@@ -42,7 +42,7 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Movie Tracker</Text>
+      <Text style={styles.title}>Watchy</Text>
 
       <TextInput
         style={styles.input}

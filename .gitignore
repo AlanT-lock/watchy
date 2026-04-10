@@ -39,3 +39,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+generate-apple-secret.js
+
+# iOS build artifacts
+*.ipa
+
+# Superpowers internal tooling
+.superpowers/

@@ -16,13 +16,18 @@ export function MediaCard({ item, posterPath, title }: Props) {
       style={styles.container}
       onPress={() => router.push(`/media/${item.tmdb_id}?type=${item.media_type}`)}
     >
-      {posterPath ? (
-        <Image source={{ uri: tmdb.getPosterUrl(posterPath)! }} style={styles.poster} />
-      ) : (
-        <View style={[styles.poster, styles.posterPlaceholder]}>
-          <Text style={styles.placeholderText}>{item.media_type === 'movie' ? '🎬' : '📺'}</Text>
+      <View>
+        {posterPath ? (
+          <Image source={{ uri: tmdb.getPosterUrl(posterPath)! }} style={styles.poster} />
+        ) : (
+          <View style={[styles.poster, styles.posterPlaceholder]}>
+            <Text style={styles.placeholderText}>{item.media_type === 'movie' ? '🎬' : '📺'}</Text>
+          </View>
+        )}
+        <View style={styles.typeTag}>
+          <Text style={styles.typeTagText}>{item.media_type === 'movie' ? '🎬' : '📺'}</Text>
         </View>
-      )}
+      </View>
       <View style={styles.info}>
         <Text style={styles.title} numberOfLines={2}>
           {title ?? `#${item.tmdb_id}`}
@@ -42,6 +47,11 @@ const styles = StyleSheet.create({
   poster: { width: 60, height: 90, borderRadius: 6 },
   posterPlaceholder: { backgroundColor: '#1e293b', justifyContent: 'center', alignItems: 'center' },
   placeholderText: { fontSize: 20 },
+  typeTag: {
+    position: 'absolute', bottom: 3, right: 3,
+    backgroundColor: 'rgba(0,0,0,0.65)', borderRadius: 5, padding: 2,
+  },
+  typeTagText: { fontSize: 9 },
   info: { flex: 1, justifyContent: 'center', gap: 4 },
   title: { color: '#fff', fontSize: 15, fontWeight: '600' },
   type: { color: '#64748b', fontSize: 12 },

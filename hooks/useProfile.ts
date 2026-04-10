@@ -1,8 +1,25 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { Profile, UserMedia } from '../types'
+import { Profile, UserMedia, StreamingProvider } from '../types'
 
 export function useProfile(userId: string) {
+  const queryClient = useQueryClient()
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (updates: {
+      username?: string
+      bio?: string
+      avatar_url?: string
+      streaming_platforms?: StreamingProvider[]
+      favorite_genres?: { id: number; name: string }[]
+      media_preference?: 'movie' | 'tv' | 'both'
+    }) => {
+      const { error } = await supabase.from('profiles').update(updates).eq('id', userId)
+      if (error) throw error
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profile', userId] }),
+  })
+
   const profileQuery = useQuery({
     queryKey: ['profile', userId],
     queryFn: async () => {
@@ -30,5 +47,6 @@ export function useProfile(userId: string) {
     profile: profileQuery.data,
     publicMedia: mediaQuery.data ?? [],
     isLoading: profileQuery.isLoading || mediaQuery.isLoading,
+    updateProfile: updateProfileMutation.mutateAsync,
   }
 }

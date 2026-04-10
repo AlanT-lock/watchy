@@ -52,7 +52,7 @@ export function useAuth() {
   }
 
   const signInWithGoogle = async () => {
-    const redirectUrl = makeRedirectUri({ scheme: 'movietracker' })
+    const redirectUrl = makeRedirectUri({ scheme: 'watchy' })
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: redirectUrl, skipBrowserRedirect: true },
