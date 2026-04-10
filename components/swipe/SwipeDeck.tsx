@@ -31,6 +31,7 @@ export function SwipeDeck({ onClose }: Props) {
   const [lastAction, setLastAction]     = useState<LastAction | null>(null)
   const [overlayState, setOverlayState] = useState<'none' | 'yes' | 'no'>('none')
   const [saving, setSaving]             = useState(false)
+  const savingRef                        = useRef(false)
 
   // Animated position for the top card
   const position = useRef(new Animated.ValueXY()).current
@@ -51,11 +52,12 @@ export function SwipeDeck({ onClose }: Props) {
     action: 'right' | 'left' | 'star',
     rating?: number,
   ) => {
-    if (!user || saving) return
+    if (!user || savingRef.current) return
+    savingRef.current = true
     setSaving(true)
     try {
       if (action === 'right') {
-        await supabase.from('user_media').upsert({
+        const { error } = await supabase.from('user_media').upsert({
           user_id:     user.id,
           tmdb_id:     item.tmdbId,
           media_type:  item.mediaType,
@@ -64,9 +66,10 @@ export function SwipeDeck({ onClose }: Props) {
           poster_path: item.posterPath,
           updated_at:  new Date().toISOString(),
         }, { onConflict: 'user_id,tmdb_id' })
+        if (error) throw error
       } else if (action === 'left') {
         const rejectedUntil = new Date(Date.now() + 90 * 24 * 3600 * 1000).toISOString()
-        await supabase.from('user_media').upsert({
+        const { error } = await supabase.from('user_media').upsert({
           user_id:        user.id,
           tmdb_id:        item.tmdbId,
           media_type:     item.mediaType,
@@ -76,8 +79,9 @@ export function SwipeDeck({ onClose }: Props) {
           poster_path:    item.posterPath,
           updated_at:     new Date().toISOString(),
         }, { onConflict: 'user_id,tmdb_id' })
+        if (error) throw error
       } else {
-        await supabase.from('user_media').upsert({
+        const { error } = await supabase.from('user_media').upsert({
           user_id:     user.id,
           tmdb_id:     item.tmdbId,
           media_type:  item.mediaType,
@@ -87,6 +91,7 @@ export function SwipeDeck({ onClose }: Props) {
           poster_path: item.posterPath,
           updated_at:  new Date().toISOString(),
         }, { onConflict: 'user_id,tmdb_id' })
+        if (error) throw error
       }
       setLastAction({ tmdbId: item.tmdbId, mediaType: item.mediaType })
       queryClient.invalidateQueries({ queryKey: ['library', user.id] })
@@ -94,20 +99,29 @@ export function SwipeDeck({ onClose }: Props) {
     } catch (e) {
       console.error('[SwipeDeck] save error', e)
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
-  }, [user, saving, queryClient])
+  }, [user, queryClient])
 
   // ── Undo last action ─────────────────────────────────────────────────────────
   const handleUndo = useCallback(async () => {
     if (!lastAction || !user) return
-    await supabase.from('user_media')
-      .delete()
-      .eq('user_id', user.id)
-      .eq('tmdb_id', lastAction.tmdbId)
-    queryClient.invalidateQueries({ queryKey: ['library', user.id] })
-    setIndex((i) => Math.max(0, i - 1))
-    setLastAction(null)
+    try {
+      const { error } = await supabase.from('user_media')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('tmdb_id', lastAction.tmdbId)
+      if (error) {
+        console.error('[SwipeDeck] undo error', error)
+        return
+      }
+      queryClient.invalidateQueries({ queryKey: ['library', user.id] })
+      setIndex((i) => Math.max(0, i - 1))
+      setLastAction(null)
+    } catch (e) {
+      console.error('[SwipeDeck] undo error', e)
+    }
   }, [lastAction, user, queryClient])
 
   // ── Refs to avoid stale closures in PanResponder ─────────────────────────────
@@ -132,9 +146,8 @@ export function SwipeDeck({ onClose }: Props) {
       onStartShouldSetPanResponder: () => true,
       onPanResponderMove: (_, g) => {
         position.setValue({ x: g.dx, y: g.dy * 0.15 })
-        if (g.dx > 40)       setOverlayState('yes')
-        else if (g.dx < -40) setOverlayState('no')
-        else                  setOverlayState('none')
+        const next: 'yes' | 'no' | 'none' = g.dx > 40 ? 'yes' : g.dx < -40 ? 'no' : 'none'
+        setOverlayState((prev) => (prev === next ? prev : next))
       },
       onPanResponderRelease: (_, g) => {
         if (g.dx > SWIPE_THRESHOLD) {
@@ -258,9 +271,11 @@ export function SwipeDeck({ onClose }: Props) {
         <TouchableOpacity
           style={[styles.actionBtn, styles.actionNope]}
           onPress={() => {
+            setOverlayState('no')
             Animated.spring(position, { toValue: { x: -600, y: 0 }, useNativeDriver: true })
-              .start(() => saveAndAdvance(current, 'left'))
+              .start(() => { swipeLeftRef.current?.() })
           }}
+          disabled={saving}
           activeOpacity={0.8}
         >
           <Text style={styles.actionBtnText}>❌</Text>
@@ -269,9 +284,11 @@ export function SwipeDeck({ onClose }: Props) {
         <TouchableOpacity
           style={[styles.actionBtn, styles.actionWatch]}
           onPress={() => {
+            setOverlayState('yes')
             Animated.spring(position, { toValue: { x: 600, y: 0 }, useNativeDriver: true })
-              .start(() => saveAndAdvance(current, 'right'))
+              .start(() => { swipeRightRef.current?.() })
           }}
+          disabled={saving}
           activeOpacity={0.8}
         >
           <Text style={styles.actionBtnText}>✅</Text>
