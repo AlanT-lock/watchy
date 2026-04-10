@@ -5,12 +5,14 @@ const labels: Record<MediaStatus, string> = {
   to_watch: 'À voir',
   watching: 'En cours',
   done: 'Terminé',
+  rejected: '',
 }
 
 const colors: Record<MediaStatus, string> = {
   to_watch: '#475569',
   watching: '#f59e0b',
   done: '#22c55e',
+  rejected: '#475569',
 }
 
 export function StatusBadge({ status }: { status: MediaStatus }) {
